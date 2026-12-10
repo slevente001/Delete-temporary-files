@@ -42,10 +42,6 @@ if (-not $isAdmin) {
             Clear-RecycleBin -Force -ErrorAction SilentlyContinue
         Write-Host "Successfully cleared Recycle bin." -ForegroundColor Green
 
-        Write-Host "Clearing DNS Cache..." -ForegroundColor Cyan
-            ipconfig /flushdns
-        Write-Host "Successfully cleared DNS Cache." -ForegroundColor Green
-
         Write-Host "Removing Windows Error Reporting files..." -ForegroundColor Cyan
             rm "$env:USERPROFILE\AppData\Local\CrashDumps\*" -Recurse -Force -ErrorAction SilentlyContinue
         Write-Host "Successfully removed Windows Error Reporting files." -ForegroundColor Green
