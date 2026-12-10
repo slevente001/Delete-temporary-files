@@ -1,20 +1,26 @@
 $Host.UI.RawUI.WindowTitle = 'Delete-Temporary-Files 5.3'
 
+function Restart-AsAdmin {
+    $pwsh = (Get-Process -Id $PID).Path
+    Start-Process $pwsh -Verb RunAs -ArgumentList "-ExecutionPolicy Bypass -File `"$PSCommandPath`""
+    clear
+    exit
+}
+
 if ($IsMacOS) {
     Write-Host "Sorry, you are using MacOS, that isn't supported by Delete-Temporary-Files." -ForegroundColor Red
     Write-Host "The script will automatically close itself after 20 seconds, or press Ctrl+C (^C) to close this window."
     Start-Sleep -Seconds 20
+    clear
     exit
 }
-else {}
-
 if ($IsLinux) {
     Write-Host "Sorry, you are using Linux, or FreeBSD, that isn't supported by Delete-Temporary-Files." -ForegroundColor Red
     Write-Host "The script will automatically close itself after 20 seconds, or press Ctrl+C (^C) to close this window."
     Start-Sleep -Seconds 20
+    clear
     exit
 }
-else {}
 
 if ($PSVersionTable.PSEdition -eq 'Desktop' -or $IsWindows) {
 
@@ -44,7 +50,7 @@ if (-not $isAdmin) {
             rm "$env:USERPROFILE\AppData\Local\CrashDumps\*" -Recurse -Force -ErrorAction SilentlyContinue
         Write-Host "Successfully removed Windows Error Reporting files." -ForegroundColor Green
 
-        Write-Host "Would you like to remove your user's LOG files? [y/N]" -ForegroundColor Cyan
+        Write-Host "Would you like to remove your user's LOG files? [y/N]" -ForegroundColor White
         $userquestion1 = Read-Host ":"
         if ($userquestion1 -match "y") {
             Write-Host "Removing all log files of the current user..." -ForegroundColor Cyan
@@ -57,9 +63,7 @@ if (-not $isAdmin) {
 
     }
     else {
-        Start-Process powershell -Verb RunAs -ArgumentList "-ExecutionPolicy Bypass -File `"$PSCommandPath`""
-        clear
-        exit
+        Restart-AsAdmin
     }
 }
 
