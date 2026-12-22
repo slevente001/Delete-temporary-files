@@ -415,17 +415,24 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
             else {
                 Write-Host "You cancelled removing LOG files." -ForegroundColor Yellow
             }
-
+        
+        if (Test-Path -LiteralPath "C:\Windows.old\" -PathType Container) {
         Write-Host "Would you like to delete your previous Windows install's junk files (Windows.old)? [y/N]" -ForegroundColor White
         $question4 = Read-Host ":"
             if ($question4 -match "y") {
 		        Write-Host "Removing Windows.old..." -ForegroundColor Cyan
+            try {
                 rm "C:\Windows.old" -Recurse -Force -ErrorAction SilentlyContinue
                 Write-Host "Successfully removed your previous Windows install's junk files (Windows.old)." -ForegroundColor Green
+            }
+            catch {
+                Write-Error "Failed to remove Windows.old: $($_.Exception.Message)"
+              }
             }
             else {
                 Write-Host "You cancelled removing your previous Windows install's junk files (Windows.old)." -ForegroundColor Yellow
             }
+          }
         
         Write-Host "Would you like to turn off hibernation? [y/N]" -ForegroundColor White
         $question5 = Read-Host ":"
