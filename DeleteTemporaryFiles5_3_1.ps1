@@ -1,4 +1,4 @@
-$Host.UI.RawUI.WindowTitle = 'Delete-Temporary-Files 5.3.1'
+$Host.UI.RawUI.WindowTitle = 'Delete-Temporary-Files 6.0'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 [Console]::InputEncoding  = [System.Text.Encoding]::UTF8
 $OutputEncoding = [System.Text.Encoding]::UTF8
@@ -18,7 +18,7 @@ if ($IsMacOS) {
     exit
 }
 if ($IsLinux) {
-    Write-Host "Sorry, you are using Linux, or FreeBSD, that isn't supported by Delete-Temporary-Files." -ForegroundColor Red
+    Write-Host "Sorry, you are using Linux, that isn't supported by Delete-Temporary-Files." -ForegroundColor Red
     Write-Host "The script will automatically close itself after 20 seconds, or press Ctrl+C (^C) to close this window."
     Start-Sleep -Seconds 20
     clear
@@ -37,26 +37,47 @@ if (-not $isAdmin) {
     $continueAnyway = Read-Host ":"
     if ($continueAnyway -match "n") {
         Write-Host "Removing the user's temporary files..." -ForegroundColor Cyan
+        try {
             rm "C:\Users\Default\AppData\Local\Temp\*" -Recurse -Force -ErrorAction SilentlyContinue
             rm "$env:USERPROFILE\AppData\Local\Temp\*" -Recurse -Force -ErrorAction SilentlyContinue
         Write-Host "Successfully removed the user's temporary files." -ForegroundColor Green
+      }
+      catch {
+          Write-Error "Failed to remove the user's temporary files: $($_.Exception.Message)"
+        }
 
+      
         Write-Host "Clearing Recycle bin..." -ForegroundColor Cyan
+        try {
             Clear-RecycleBin -Force -ErrorAction SilentlyContinue
         Write-Host "Successfully cleared Recycle bin." -ForegroundColor Green
+      }
+      catch {
+          Write-Error "Failed to clear the Recycle bin: $($_.Exception.Message)"
+        }
 
-        Write-Host "Removing Windows Error Reporting files..." -ForegroundColor Cyan
+        Write-Host "Removing the current user's Windows Error Reporting files..." -ForegroundColor Cyan
+        try {
             rm "$env:USERPROFILE\AppData\Local\CrashDumps\*" -Recurse -Force -ErrorAction SilentlyContinue
         Write-Host "Successfully removed Windows Error Reporting files." -ForegroundColor Green
+      }
+      catch {
+          Write-Error "Failed to remove the current user's Windows Error Reporting files: $($_.Exception.Message)"
+        }
 
         Write-Host "Would you like to remove your user's LOG files? [y/N]" -ForegroundColor White
         $userquestion1 = Read-Host ":"
         if ($userquestion1 -match "y") {
-            Write-Host "Removing all log files of the current user..." -ForegroundColor Cyan
-			    Get-ChildItem "$env:USERPROFILE\AppData" -Filter *.log -Recurse -File -Force -ErrorAction SilentlyContinue |
+          Write-Host "Removing all log files of the current user..." -ForegroundColor Cyan
+          try {
+			      Get-ChildItem "$env:USERPROFILE\AppData" -Filter *.log -Recurse -File -Force -ErrorAction SilentlyContinue |
                     Where-Object DirectoryName -match '\\[^\\]*(logs?|temp|diagnostics)(\\|$)' |
                     Remove-Item -Force -ErrorAction SilentlyContinue
             Write-Host "Successfully removed all log files of the current user." -ForegroundColor Green
+          }
+          catch {
+              Write-Error "Failed to remove the current user's log files: $($_.Exception.Message)"
+            }
         }
         pause
 
@@ -72,52 +93,114 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
     if ($isAdmin) {
 
         Write-Host "Removing the user's temporary files..." -ForegroundColor Cyan
+        try {
         	rm "C:\Users\Default\AppData\Local\Temp\*" -Recurse -Force -ErrorAction SilentlyContinue
         	rm "$env:USERPROFILE\AppData\Local\Temp\*" -Recurse -Force -ErrorAction SilentlyContinue
-		rm "C:\Users\DefaultAppPool\AppData\Local\Temp" -Recurse -Force -ErrorAction SilentlyContinue
+      		rm "C:\Users\DefaultAppPool\AppData\Local\Temp" -Recurse -Force -ErrorAction SilentlyContinue
         Write-Host "Successfully removed the user's temporary files." -ForegroundColor Green
+      }
+      catch {
+          Write-Error "Failed to remove the current user's temporary files: $($_.Exception.Message)"
+        }
 
         Write-Host "Removing the operating system's temporary files..." -ForegroundColor Cyan
+        try {
         	rm "C:\Windows\Temp\*" -Recurse -Force -ErrorAction SilentlyContinue
         	rm "C:\Windows\SystemTemp\*" -Recurse -Force -ErrorAction SilentlyContinue
-		rm "C:\Temp\*" -Recurse -Force -ErrorAction SilentlyContinue
+		      rm "C:\Temp\*" -Recurse -Force -ErrorAction SilentlyContinue
         Write-Host "Successfully removed the operating system's temporary files." -ForegroundColor Green
+      }
+      catch {
+          Write-Error "Failed to remove the operating system's temporary files: $($_.Exception.Message)"
+        }
 
         Write-Host "Removing Prefetch files..." -ForegroundColor Cyan
+        try {
         	rm "$env:SystemRoot\Prefetch\*" -Recurse -Force -ErrorAction SilentlyContinue
         Write-Host "Successfully removed Prefetch files." -ForegroundColor Green
+        }
+        catch {
+            Write-Error "Failed to remove Prefetch files: $($_.Exception.Message)"
+          }
 
         Write-Host "Clearing Recycle bin..." -ForegroundColor Cyan
+        try {
         	Clear-RecycleBin -Force -ErrorAction SilentlyContinue
         Write-Host "Successfully cleared Recycle bin." -ForegroundColor Green
+        }
+        catch {
+            Write-Error "Failed to clear the Recycle bin: $($_.Exception.Message)"
+          }
 
         Write-Host "Clearing DNS Cache..." -ForegroundColor Cyan
+        try {
         	ipconfig /flushdns
         Write-Host "Successfully cleared DNS Cache." -ForegroundColor Green
+        }
+        catch {
+            Write-Error "Failed to clear the DNS Cache: $($_.Exception.Message)"
+          }
 	
-	Write-Host "Removing IIS temporary files..." -ForegroundColor Cyan
-		rm "C:\inetpub\temp\appPools\*" -Recurse -Force -ErrorAction SilentlyContinue
-	Write-Host "Successfully removed IIS temporary files."
+	      Write-Host "Removing IIS temporary files..." -ForegroundColor Cyan
+        try {
+		      rm "C:\inetpub\temp\appPools\*" -Recurse -Force -ErrorAction SilentlyContinue
+      	Write-Host "Successfully removed IIS temporary files." -ForegroundColor Green
+        } catch {
+            Write-Error "Failed to remove IIS temporary files: $($_.Exception.Message)"
+          }
 
         Write-Host "Removing Delivery Optimization files..." -ForegroundColor Cyan
+        try {
         	rm "C:\Windows\DeliveryOptimization\Cache\*" -Recurse -Force -ErrorAction SilentlyContinue
-        Write-Host "Successfully removed Delivery Optimization files." -ForegroundColor Green
+        Write-Host "Successfully removed Delivery Optimization files." -ForegroundColor Green }
+        catch {
+            Write-Error "Failed to remove Delivery Optimization files: $($_.Exception.Message)"
+          }
 
         Write-Host "Removing Windows Error Reporting files..." -ForegroundColor Cyan
+        try {
         	rm "C:\Windows\Minidump\*" -Recurse -Force -ErrorAction SilentlyContinue
         	rm "$env:USERPROFILE\AppData\Local\CrashDumps\*" -Recurse -Force -ErrorAction SilentlyContinue
         Write-Host "Successfully removed Windows Error Reporting files." -ForegroundColor Green
+        }
+        catch {
+            Write-Error "Failed to remove Windows Error Reporting files: $($_.Exception.Message)"
+          }
 
         Write-Host "Removing ActiveX temporary files, and Java Applet temporary files..." -ForegroundColor Cyan
+        try {
         	rm "C:\Windows\Downloaded Program Files\*" -Recurse -Force -ErrorAction SilentlyContinue
-        Write-Host "Successfully removed ActiveX temporary files, and Java Applet temporary files." -ForegroundColor Green
+        Write-Host "Successfully removed ActiveX temporary files, and Java Applet temporary files." -ForegroundColor Green 
+        }
+        catch {
+            Write-Error "Failed to remove the Java Applet temporary files, or/and the ActiveX temporary files: $($_.Exception.Message)"
+          }
 
         Write-Host "Would you like to delete Windows Update temporary files (Not recommended if an update is downloading or installing.) [y/N]" -ForegroundColor White
         $question1 = Read-Host ":"
             if ($question1 -match "y") {
                 Write-Host "Removing Windows Update temporary files..." -ForegroundColor Cyan
-                rm "C:\Windows\SoftwareDistribution\Download\*" -Recurse -Force -ErrorAction SilentlyContinue
-                Write-Host "Successfully removed Windows Update temporary files." -ForegroundColor Green
+                try {
+                    $downloading = (Get-DeliveryOptimizationStatus -ErrorAction Stop | Where-Object Status -eq 'Downloading') -or (Get-BitsTransfer -AllUsers -ErrorAction Stop | Where-Object JobState -in 'Connecting', 'Transferring')
+
+                    $installing = (New-Object -ComObject Microsoft.Update.Installer).IsBusy
+
+                    $rebootPending = (New-Object -ComObject Microsoft.Update.SystemInfo).RebootRequired -or (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired') -or (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending')
+
+                    if ($downloading -or $installing -or $rebootPending) {
+                      Write-Host "[WARNING]: A download or update installation is in progress, or a restart is pending." -ForegroundColor Yellow
+                      Write-Host ""
+                      Write-Host "For security reasons, Windows Update temporary files can't be removed with this script." -ForegroundColor Yellow
+                      Write-Host "After the Update is downloaded, and installed, and you rebooted, try again!" -ForegroundColor Yellow
+                    }
+                    else {
+                      rm "C:\Windows\SoftwareDistribution\Download\*" -Recurse -Force -ErrorAction SilentlyContinue
+                      Write-Host "Successfully removed Windows Update temporary files." -ForegroundColor Green
+                    }
+                }
+                catch {
+                  Write-Error "Failed to remove Windows Update temporary files: $($_.Exception.Message)"
+                }
             }
             else {
                 Write-Host "You cancelled removing the Windows Update Temporary Files." -ForegroundColor Yellow
@@ -127,8 +210,13 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
         $question2 = Read-Host ":"
             if ($question2 -match "y") {
                 Write-Host "Removing all files from the Offline Web Pages folder..." -ForegroundColor Cyan
+                try {
                 	rm "C:\Windows\Offline Web Pages\*" -Recurse -Force -ErrorAction SilentlyContinue
                 Write-Host "Successfully removed the files from the Offline Web Pages folder." -ForegroundColor Green
+                }
+                catch {
+                    Write-Error "Failed to remove the files in the Offline Web Pages folder: $($_.Exception.Message)"
+                  }
             }
             else {
                 Write-Host "You cancelled removing the files in the Offline Web Pages folder." -ForegroundColor Yellow
@@ -137,7 +225,7 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
         Write-Host "Would you like to delete the Windows LOG files? [y/N]" -ForegroundColor White
         $question3 = Read-Host ":"
             if ($question3 -match "y") {
-                
+                try {
 		Write-Host "Removing Performance Logs..." -ForegroundColor Cyan
                 	rm "C:\PerfLogs\*" -Recurse -Force -ErrorAction SilentlyContinue
 		Write-Host "Successfully removed Performance Logs" -ForegroundColor Green
@@ -163,28 +251,51 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
                 	rm "C:\Windows\Panther\*" -Recurse -Force -ErrorAction SilentlyContinue
                 	rm "C:\Windows\System32\LogFiles\*" -Recurse -Force -ErrorAction SilentlyContinue
 			rm "C:\DumpStack.log" -Force -ErrorAction SilentlyContinue
-			rm "C:\wacom\*" -Recurse -Force -ErrorAction SilentlyContinue
+			rm "C:\wacom\*.log" -Recurse -Force -ErrorAction SilentlyContinue
+      rm "C:\wacom\.tmp" -Recurse -Force -ErrorAction SilentlyContinue
 			rm "C:\Windows\System32\Sysprep\Panther\*.log" -Recurse -Force -ErrorAction SilentlyContinue
 			rm "C:\Windows\System32\HPCDLOG.LOG" -Force -ErrorAction SilentlyContinue
 			rm "C:\Windows\System32\NetSetupMig.log" -Force -ErrorAction SilentlyContinue
 			rm "C:\Windows\Panther\UnattendGC\*.log" -Recurse -Force -ErrorAction SilentlyContinue
 		Write-Host "Successfully removed Windows LOG files." -ForegroundColor Green
+                } catch {
+                    Write-Error "Failed to remove the Windows System LOG files: $($_.Exception.Message)"
+                  }
 
         Write-Host "Removing all log files of the current user..." -ForegroundColor Cyan
+        try {
 			Get-ChildItem "$env:USERPROFILE\AppData" -Filter *.log -Recurse -File -Force -ErrorAction SilentlyContinue |
                 Where-Object DirectoryName -match '\\[^\\]*(logs?|temp|diagnostics)(\\|$)' |
                 Remove-Item -Force -ErrorAction SilentlyContinue
             Write-Host "Successfully removed all log files of the current user." -ForegroundColor Green
-            	
-		Write-Host "Removing Chocolatey LOG files... (The script will skip this, if you don't have Chocolatey installed.)" -ForegroundColor Cyan
+        }
+        catch {
+            Write-Error "Failed to remove the current user's LOG files: $($_.Exception.Message)"
+          }
+    if (Test-Path -LiteralPath "C:\Programdata\chocolatey\" -PathType Container) {
+		Write-Host "Removing Chocolatey LOG files..." -ForegroundColor Cyan
+    try {
 			rm "C:\ProgramData\chocolatey\logs\*" -Recurse -Force -ErrorAction SilentlyContinue
 		Write-Host "Successfully removed Chocolatey LOG files." -ForegroundColor Green
+    }
+    catch {
+        Write-Error "Failed to remove Chocolatey LOG files: $($_.Exception.Message)"
+      }
+    }
 		
-		Write-Host "Removing Claude LOG files (The script will skip this, if you don't have Claude Desktop installed on your PC.)" -ForegroundColor Cyan
+    if (Test-Path -LiteralPath "C:\ProgramData\Claude\" -PathType Container) {
+		Write-Host "Removing Claude LOG files..." -ForegroundColor Cyan
+    try {
 			rm "C:\ProgramData\Claude\Logs\*" -Recurse -Force -ErrorAction SilentlyContinue
 		Write-Host "Successfully removed Claude LOG files." -ForegroundColor Green
+    } catch {
+        Write-Error "Failed to remove Claude LOG files: $($_.Exception.Message)"
+      }
+    }
 
-		Write-Host "Removing HP LOG files... (The script will skip this, if your PC isn't from HP.)" -ForegroundColor Cyan
+    if (Test-Path -LiteralPath "C:\ProgramData\Hewlett-Packard\" -PathType Container -or Test-Path -LiteralPath "C:\ProgramData\Bromium\" -PathType Container -or Test-Path -LiteralPath "C:\ProgramData\HP\" -PathType Container -or Test-Path -LiteralPath "C:\Program Files (x86)\HP\" -PathType Container) {
+		Write-Host "Removing HP LOG files..." -ForegroundColor Cyan
+    try {
 			rm "C:\ProgramData\Bromium\*" -Recurse -Force -ErrorAction SilentlyContinue
 			rm "C:\ProgramData\Hewlett-Packard\HP Support Framework\Resources\Temp\Debug.log" -Force -ErrorAction SilentlyContinue
 
@@ -199,28 +310,106 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
 			}
 		
 			rm "C:\ProgramData\HP\ExternalApps\Diagnostics\Logs\*" -Recurse -Force -ErrorAction SilentlyContinue
-			rm "C:\ProgramData\HP\ExternalApps\TelemetryDataCollector\*" -Recurse -Force -ErrorAction SilentlyContinue
+			rm "C:\ProgramData\HP\ExternalApps\TelemetryDataCollector\*" -Recurse -Force -ErrorAction SilentlyContinue # This will remove some telementry too data about the user.
 			rm "C:\ProgramData\HP\smartatr.log" -Force -ErrorAction SilentlyContinue
 			rm "C:\Program Files (x86)\HP\HP ICS\log\*" -Recurse -Force -ErrorAction SilentlyContinue
-		Write-Host "Successfully removed HP LOG files." -ForegroundColor Green
+		Write-Host "Successfully removed HP LOG files." -ForegroundColor Green }
+    catch {
+        Write-Error "Failed to remove the HP log files: $($_.Exception.Message)"
+      }
+    }
 
-	    	Write-Host "Removing Intel Graphics Software LOGs... (If you don't have this software, the script will skip this.)" -ForegroundColor Cyan
-			rm "C:\ProgramData\Intel\GCC\*" -Recurse -Force -ErrorAction SilentlyContinue
-		Write-Host "Successfully removed Intel Graphics Software LOGs." -ForegroundColor Green
-		
-		Write-Host "Removing Microsoft Edge LOG files..." -ForegroundColor Cyan
+    if (Test-Path -LiteralPath "C:\ProgramData\Intel\GCC" -PathType Container) {
+	  Write-Host "Removing Intel Graphics Command Center LOGs..." -ForegroundColor Cyan
+    try {
+			rm "C:\ProgramData\Intel\GCC\*.log" -Recurse -Force -ErrorAction SilentlyContinue
+      rm "C:\ProgramData\Intel\GCC\*.tmp" -Recurse -Force -ErrorAction SilentlyContinue
+		Write-Host "Successfully removed Intel Graphics Command Center LOGs." -ForegroundColor Green }
+    catch {
+        Write-Error "Failed to remove the Intel Graphics Command Center LOGs: $($_.Exception.Message)"
+      }
+		}
+
+    if (Test-Path -LiteralPath "C:\Program Files (x86)\Microsoft\" -PathType Container) {
+		Write-Host "Removing Microsoft Edge & Copilot temporary files and LOG files..." -ForegroundColor Cyan
+    try {
 			rm "C:\ProgramData\Microsoft\EdgeUpdate\Log\*.log" -Recurse -Force -ErrorAction SilentlyContinue
 			rm "C:\Program Files (x86)\Microsoft\Temp\*" -Recurse -Force -ErrorAction SilentlyContinue
 		Write-Host "Successfully removed Microsoft Edge LOG files." -ForegroundColor Green
+    } catch {
+        Write-Error "Failed to remove Microsoft Edge and Copilot LOG and temporary files: $($_.Exception.Message)"
+      }
+    }
 		
-		Write-Host "Removing Mozilla Maintence service LOGs... (If you don't have this software, the script will skip this.)" -ForegroundColor Cyan
+    if (Test-Path -LiteralPath "C:\Program Files (x86)\Mozilla Maintenance Service\" -PathType Container) {
+		Write-Host "Removing Mozilla Maintenance service LOGs..." -ForegroundColor Cyan
+    try {
 			rm "C:\Program Files (x86)\Mozilla Maintenance Service\logs\*" -Recurse -Force -ErrorAction SilentlyContinue
-		Write-Host "Successfully removed Mozilla Maintence service LOGs." -ForegroundColor Green
-			
-		Write-Host "Removing Razer Chorma LOG files... (If you don't have Razer Chroma installed on your PC, it will skip this.)" -ForegroundColor Cyan
-			rm "C:\Program Files (x86)\Razer Chroma SDK\logs\*" -Recurse -Force -ErrorAction SilentlyContinue
-		Write-Host "Successfully removed Razer Chorma LOG files." -ForegroundColor Green
+		Write-Host "Successfully removed Mozilla Maintenance service LOGs." -ForegroundColor Green
+    }
+    catch {
+        Write-Error "Failed to remove the Mozilla Maintenance service LOGs: $($_.Exception.Message)"
+      }
+    }
+		
+    if (Test-Path -LiteralPath "C:\ProgramData\Razer\" -PathType Container) {
+		Write-Host "Removing Razer LOG files..." -ForegroundColor Cyan
+    try {
+      rm "C:\Program Files (x86)\Razer Chroma SDK\logs\*" -Recurse -Force -ErrorAction SilentlyContinue
+      rm "C:\ProgramData\Razer\GameManager3\Logs\*" -Recurse -Force -ErrorAction SilentlyContinue
+      rm "C:\ProgramData\Razer\Installer\Logs\*" -Recurse -Force -ErrorAction SilentlyContinue
+      rm "C:\ProgramData\Razer\RazerAppEngine\Logs\*" -Recurse -Force -ErrorAction SilentlyContinue
+      rm "C:\Program Files (x86)\Razer\Razer Services\GMS3\Log\*" -Recurse -Force -ErrorAction SilentlyContinue
+      rm "C:\Program Files (x86)\Razer\ChromaBroadcast\logs\*" -Recurse -Force -ErrorAction SilentlyContinue
+      rm "C:\Program Files (x86)\Razer\ChromaBroadcast\install.log" -Force -ErrorAction SilentlyContinue
+      rm "C:\Program Files (x86)\Razer Chroma SDK\logs\*" -Recurse -Force -ErrorAction SilentlyContinue
+      rm "C:\Program Files (x86)\Razer Chroma SDK\install.log" -Force -ErrorAction SilentlyContinue
+		Write-Host "Successfully removed Razer LOG files." -ForegroundColor Green
+    }
+    catch {
+        Write-Error "Failed to remove the Razer LOG files: $($_.Exception.Message)"
+      }
+    }
 
+    if (Test-Path -LiteralPath "C:\Program Files (x86)\Steam\" -PathType Container) {
+        Write-Host "Removing Steam LOG files..." -ForegroundColor Cyan
+        try {
+            rm "C:\Program Files (x86)\Steam\bin\cef\cef.win64\debug.log" -Force -ErrorAction SilentlyContinue
+            Write-Host "Successfully removed all Steam LOG files." -ForegroundColor Green
+          }
+        catch {
+            Write-Error "Failed to remove Steam LOG files: $($_.Exception.Message)"
+          }
+      }
+
+    if (Test-Path -LiteralPath "C:\Program Files\AMD\" -PathType Container) {
+        Write-Host "Removing AMD LOG files..." -ForegroundColor Cyan
+        try {
+        rm "C:\Program Files\AMD\*.log" -Recurse -Force -ErrorAction SilentlyContinue
+        Write-Host "Successfully removed AMD LOG files." -ForegroundColor Green
+      }
+      catch {
+          Write-Error "Failed to remove the AMD LOG files: $($_.Exception.Message)"
+        }
+    }
+
+    if (Test-Path -LiteralPath "C:\Program Files\Microsoft OneDrive\" -PathType Container) {
+        Write-Host "Removing OneDrive LOG files..." -ForegroundColor Cyan
+        try {
+        rm "C:\Program Files\Microsoft OneDrive\setup\logs\*.log" -Recurse -Force -ErrorAction SilentlyContinue
+        Write-Host "Successfully removed OneDrive LOGs." -ForegroundColor Green
+        }
+        catch {
+            Write-Error "Failed to remove OneDrive LOGs: $($_.Exception.Message)"
+          }
+        }
+    
+    $noLOGrm = [System.Collections.Generic.List[string]]@('Windows Security (Antivirus)', 'Windows Defender Firewall', 'Windows Defender Firewall with Advanced Security')
+    Write-Host "[WARNING]: The following apps' LOG files can't be removed with this scirpt for security reasons:" -ForegroundColor Yellow
+    echo $noLOGrm
+    Write-Host ""
+    Write-Host "Other third-party apps will be added later." -ForegroundColor Gray
+    Write-Host ""
 		Write-Host "Successfully removed LOG files." -ForegroundColor Green
 	    }
             else {
