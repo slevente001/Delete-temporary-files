@@ -434,15 +434,42 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
             }
           }
         
+        if (Test-Path -LiteralPath "C:\Windows\System32\powercfg.exe" -PathType Leaf) {
         Write-Host "Would you like to turn off hibernation? [y/N]" -ForegroundColor White
         $question5 = Read-Host ":"
             if ($question5 -match "y") {
 		        Write-Host "Turning off hibernation..." -ForegroundColor Cyan
+                    try {
                     powercfg.exe -h off
-                Write-Host "Successfully turned off hibernation." -ForegroundColor Green
+                    }
+                    catch {
+                        Write-Error "Failed to run powercfg.exe -h off."
+                      }
             }
             else {
                 Write-Host "You cancelled turning hibernation off." -ForegroundColor Yellow
+            }
+          }
+          else {
+              Write-Host "[WARNING]: The script can't find C:\Windows\System32\powercfg.exe." -ForegroundColor Yellow
+              Write-Host "Would you like to repair powercfg.exe, and all other corrupted system files? [Y/n]" -ForegroundColor White
+              $question5_1 = Read-Host ":"
+              if ($question5_1 -match "n") {
+                Write-Host "You cancelled repairing powercfg.exe, and all other corrupted system files. Please do it mannually!" -ForegroundColor Yellow
+              }
+              else {
+                Write-Host "Repairing corrupted system files..." -ForegroundColor Cyan
+                if (Test-Path -LiteralPath "C:\Windows\System32\sfc.exe" -PathType Leaf) {
+                  try {
+                    sfc /scannow
+                  }
+                  catch {
+                      Write-Error "Failed to run sfc /scannow."
+                      Write-Host "It's recommended to reinstall Windows, because some of your system files from 'C:\Windows\System32\' is missing." -ForegroundColor Red
+                    }
+
+                }
+              }
             }
 
         Write-Host "Would you like to remove, all, old, not used Windows Update components, from WinSxS? (USE AT YOUR OWN RISK!) [y/N]" -ForegroundColor White
@@ -480,4 +507,4 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
         pause
     }
 }
-else {}
+
