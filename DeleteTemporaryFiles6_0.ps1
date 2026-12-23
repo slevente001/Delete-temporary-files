@@ -467,21 +467,54 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
                       Write-Error "Failed to run sfc /scannow."
                       Write-Host "It's recommended to reinstall Windows, because some of your system files from 'C:\Windows\System32\' is missing." -ForegroundColor Red
                     }
-
                 }
+                else {
+                    Write-Error "Even 'C:\Windows\System32\sfc.exe' is missing, so it's recommended to reinstall Windows as soon as possible." 
+                  }
               }
             }
-
-        Write-Host "Would you like to remove, all, old, not used Windows Update components, from WinSxS? (USE AT YOUR OWN RISK!) [y/N]" -ForegroundColor White
+        
+        if (Test-Path -LiteralPath "C:\Windows\System32\dism.exe" -PathType Leaf -and Test-Path -LiteralPath "C:\Windows\System32\Dism\" -PathType Container) {
+        Write-Host "Would you like to remove, all, old, not used Windows Update components, from WinSxS? (USE AT YOUR OWN RISK! If you use this, you can't go back to any previous updates!) [y/N]" -ForegroundColor White
         $question6 = Read-Host ":"
             if ($question6 -match "y") {
-	        	Write-Host "Starting Cleanup..." -ForegroundColor Cyan
-                	dism /Online /Cleanup-Image /StartComponentCleanup /ResetBase
+	        	  Write-Host "Starting Cleanup..." -ForegroundColor Cyan
+              try {
+                dism /Online /Cleanup-Image /StartComponentCleanup /ResetBase
                 Write-Host "Successfully removed all, old, not used Windows Update components, from WinSxS." -ForegroundColor Green
+              }
+              catch {
+                Write-Error "Failed to "
+              }
             }
             else {
                 Write-Host "You cancelled removing all, old, not used Windows components, from WinSxS." -ForegroundColor Yellow
             }
+        }
+        else {
+          Write-Error "The script can't find 'C:\Windows\System32\dism.exe' or 'C:\Windows\System32\Dism\'. "
+          Write-Host "Would you like to repair dism.exe (and the Dism folder in System32 if corrupted too), and all other corrupted system files? [Y/n]" -ForegroundColor White
+          $question6_1 = Read-Host ":"
+          if ($question6_1 -match "n") {
+            Write-Host "You cancelled repairing your corrupted system files. Please do it mannually!" -ForegroundColor Yellow
+          }
+          else {
+              Write-Host "Repairing all corrupted system files..." -ForegroundColor Cyan
+              if (Test-Path -LiteralPath "C:\Windows\System32\sfc.exe" -PathType Leaf) {
+              try {
+              sfc /scannow
+              Write-Host "Successfully repaired all corrupted system files." -ForegroundColor Green
+              }
+              catch {
+                  Write-Error "Failed to run sfc /scannow."
+                  Write-Host "It's recommended to reinstall Windows, because some of your system files from 'C:\Windows\System32\' are missing." -ForegroundColor Yellow
+                }
+              }
+              else {
+                  Write-Error "Even 'C:\Windows\System32\sfc.exe' is missing, so it's recommended to reinstall Windows as soon as possible."
+                }
+            }
+        }
 
         Write-Host "Would you like to remove NVIDIA cache files, and NVIDIA temporary files? (If your GPU Isn't from NVIDIA, then the script will skip this.)" -ForegroundColor White
         Write-Host " (Some games may load a little bit slower.) (It will only delete files, that older than 15 days.) [y/N]" -ForegroundColor Yellow
