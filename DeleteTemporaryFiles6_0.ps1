@@ -443,7 +443,7 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
                     powercfg.exe -h off
                     }
                     catch {
-                        Write-Error "Failed to run powercfg.exe -h off."
+                        Write-Error "Failed to run powercfg.exe -h off: $($_.Exception.Message)"
                       }
             }
             else {
@@ -464,7 +464,7 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
                     sfc /scannow
                   }
                   catch {
-                      Write-Error "Failed to run sfc /scannow."
+                      Write-Error "Failed to run sfc /scannow: $($_.Exception.Message)"
                       Write-Host "It's recommended to reinstall Windows, because some of your system files from 'C:\Windows\System32\' is missing." -ForegroundColor Red
                     }
                 }
@@ -484,7 +484,7 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
                 Write-Host "Successfully removed all, old, not used Windows Update components, from WinSxS." -ForegroundColor Green
               }
               catch {
-                Write-Error "Failed to "
+                Write-Error "Failed to remove old Windows Update components from WinSxS: $($_.Exception.Message)"
               }
             }
             else {
@@ -516,10 +516,12 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
             }
         }
 
-        Write-Host "Would you like to remove NVIDIA cache files, and NVIDIA temporary files? (If your GPU Isn't from NVIDIA, then the script will skip this.)" -ForegroundColor White
-        Write-Host " (Some games may load a little bit slower.) (It will only delete files, that older than 15 days.) [y/N]" -ForegroundColor Yellow
+        if (Test-Path -LiteralPath "C:\ProgramData\NVIDIA Corporation\" -PathType Container) {
+        Write-Host "Would you like to remove NVIDIA cache files, and NVIDIA temporary files? [y/N]" -ForegroundColor White
+        Write-Host "(Some games may load a little bit slower.) (It will only delete files, that older than 15 days.)" -ForegroundColor Yellow
         $question7 = Read-Host ":"
             if ($question7 -match "y") {
+                try {
                 if (Test-Path "C:\ProgramData\NVIDIA Corporation\NV_Cache") {
                     Get-ChildItem -Path "C:\ProgramData\NVIDIA Corporation\NV_Cache" -Recurse -File | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-15) } | Remove-Item -Force -ErrorAction SilentlyContinue
                 }
@@ -533,10 +535,14 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
                     Get-ChildItem -Path "C:\ProgramData\NVIDIA Corporation\Logs" -Recurse -File | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-15) } | Remove-Item -Force -ErrorAction SilentlyContinue
                 }
                 Write-Host "Successfully removed NVIDIA cache files, and NVIDIA temporary files." -ForegroundColor Green
+            } catch {
+                Write-Error "Failed to remove NVIDIA cache files and NVIDIA temporary files: $($_.Exception.Message)"
+              }
             }
             else {
                 Write-Host "You cancelled removing NVIDIA cache and temporary files." -ForegroundColor Yellow
             }
+        }
         pause
     }
 }
