@@ -94,9 +94,9 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
 
         Write-Host "Removing the user's temporary files..." -ForegroundColor Cyan
         try {
-        	rm "C:\Users\Default\AppData\Local\Temp\*" -Recurse -Force -ErrorAction SilentlyContinue
+        	# rm "C:\Users\Default\AppData\Local\Temp\*" -Recurse -Force -ErrorAction SilentlyContinue # Uncomment this line, to remove all files in C:\Temp. #
         	rm "$env:USERPROFILE\AppData\Local\Temp\*" -Recurse -Force -ErrorAction SilentlyContinue
-      		rm "C:\Users\DefaultAppPool\AppData\Local\Temp" -Recurse -Force -ErrorAction SilentlyContinue
+      		rm "C:\Users\DefaultAppPool\AppData\Local\Temp\*" -Recurse -Force -ErrorAction SilentlyContinue
         Write-Host "Successfully removed the user's temporary files." -ForegroundColor Green
       }
       catch {
@@ -174,7 +174,7 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
         }
         catch {
             Write-Error "Failed to remove the Java Applet temporary files, or/and the ActiveX temporary files: $($_.Exception.Message)"
-          }
+          }*.log + -Recurse (pl. 325. és 388. sor):
 
         Write-Host "Would you like to delete Windows Update temporary files (Not recommended if an update is downloading or installing.) [y/N]" -ForegroundColor White
         $question1 = Read-Host ":"
@@ -252,7 +252,7 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
                 	rm "C:\Windows\System32\LogFiles\*" -Recurse -Force -ErrorAction SilentlyContinue
 			rm "C:\DumpStack.log" -Force -ErrorAction SilentlyContinue
 			rm "C:\wacom\*.log" -Recurse -Force -ErrorAction SilentlyContinue
-      rm "C:\wacom\.tmp" -Recurse -Force -ErrorAction SilentlyContinue
+      rm "C:\wacom\*.tmp" -Recurse -Force -ErrorAction SilentlyContinue
 			rm "C:\Windows\System32\Sysprep\Panther\*.log" -Recurse -Force -ErrorAction SilentlyContinue
 			rm "C:\Windows\System32\HPCDLOG.LOG" -Force -ErrorAction SilentlyContinue
 			rm "C:\Windows\System32\NetSetupMig.log" -Force -ErrorAction SilentlyContinue
@@ -264,10 +264,8 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
 
         Write-Host "Removing all log files of the current user..." -ForegroundColor Cyan
         try {
-			Get-ChildItem "$env:USERPROFILE\AppData" -Filter *.log -Recurse -File -Force -ErrorAction SilentlyContinue |
-                Where-Object DirectoryName -match '\\[^\\]*(logs?|temp|diagnostics)(\\|$)' |
-                Remove-Item -Force -ErrorAction SilentlyContinue
-            Write-Host "Successfully removed all log files of the current user." -ForegroundColor Green
+			Get-ChildItem "$env:USERPROFILE\AppData" -Filter *.log -Recurse -File -Force -ErrorAction SilentlyContinue | Where-Object DirectoryName -match '\\[^\\]*(logs?|temp|diagnostics)(\\|$)' | Remove-Item -Force -ErrorAction SilentlyContinue
+      Write-Host "Successfully removed all log files of the current user." -ForegroundColor Green
         }
         catch {
             Write-Error "Failed to remove the current user's LOG files: $($_.Exception.Message)"
@@ -293,7 +291,7 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
       }
     }
 
-    if (Test-Path -LiteralPath "C:\ProgramData\Hewlett-Packard\" -PathType Container -or Test-Path -LiteralPath "C:\ProgramData\Bromium\" -PathType Container -or Test-Path -LiteralPath "C:\ProgramData\HP\" -PathType Container -or Test-Path -LiteralPath "C:\Program Files (x86)\HP\" -PathType Container) {
+    if ((Test-Path -LiteralPath "C:\ProgramData\Hewlett-Packard\" -PathType Container) -or (Test-Path -LiteralPath "C:\ProgramData\Bromium\" -PathType Container) -or (Test-Path -LiteralPath "C:\ProgramData\HP\" -PathType Container) -or (Test-Path -LiteralPath "C:\Program Files (x86)\HP\" -PathType Container) {
 		Write-Host "Removing HP LOG files..." -ForegroundColor Cyan
     try {
 			rm "C:\ProgramData\Bromium\*" -Recurse -Force -ErrorAction SilentlyContinue
@@ -322,8 +320,7 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
     if (Test-Path -LiteralPath "C:\ProgramData\Intel\GCC" -PathType Container) {
 	  Write-Host "Removing Intel Graphics Command Center LOGs..." -ForegroundColor Cyan
     try {
-			rm "C:\ProgramData\Intel\GCC\*.log" -Recurse -Force -ErrorAction SilentlyContinue
-      rm "C:\ProgramData\Intel\GCC\*.tmp" -Recurse -Force -ErrorAction SilentlyContinue
+			Get-ChildItem -Path "C:\ProgramData\Intel\GCC" -Recurse -File -Force -ErrorAction SilentlyContinue | Where-Object Extension -in '.log', '.tmp' | Remove-Item -Force -ErrorAction SilentlyContinue
 		Write-Host "Successfully removed Intel Graphics Command Center LOGs." -ForegroundColor Green }
     catch {
         Write-Error "Failed to remove the Intel Graphics Command Center LOGs: $($_.Exception.Message)"
@@ -474,18 +471,25 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
               }
             }
         
-        if (Test-Path -LiteralPath "C:\Windows\System32\dism.exe" -PathType Leaf -and Test-Path -LiteralPath "C:\Windows\System32\Dism\" -PathType Container) {
+        if ((Test-Path -LiteralPath "C:\Windows\System32\dism.exe" -PathType Leaf) -and (Test-Path -LiteralPath "C:\Windows\System32\Dism\" -PathType Container)) {
         Write-Host "Would you like to remove, all, old, not used Windows Update components, from WinSxS? (USE AT YOUR OWN RISK! If you use this, you can't go back to any previous updates!) [y/N]" -ForegroundColor White
         $question6 = Read-Host ":"
             if ($question6 -match "y") {
 	        	  Write-Host "Starting Cleanup..." -ForegroundColor Cyan
               try {
                 dism /Online /Cleanup-Image /StartComponentCleanup /ResetBase
+              if ($LASTEXITCODE -in '0, 3010') {
                 Write-Host "Successfully removed all, old, not used Windows Update components, from WinSxS." -ForegroundColor Green
               }
-              catch {
-                Write-Error "Failed to remove old Windows Update components from WinSxS: $($_.Exception.Message)"
+              else {
+                Write-Error "Failed to use DISM. Last exit code:"
+                Write-Host ""
+                Write-Host "$LASTEXITCODE"
               }
+              }
+              catch {
+                  Write-Error "Failed to run DISM: $($_.Exception.Message)"
+                }
             }
             else {
                 Write-Host "You cancelled removing all, old, not used Windows components, from WinSxS." -ForegroundColor Yellow
@@ -503,7 +507,12 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
               if (Test-Path -LiteralPath "C:\Windows\System32\sfc.exe" -PathType Leaf) {
               try {
               sfc /scannow
-              Write-Host "Successfully repaired all corrupted system files." -ForegroundColor Green
+              if ($LASTEXITCODE -eq '0') {
+                  Write-Host "Successfully repaired all corrupted system files." -ForegroundColor Green
+                }
+              else {
+                  Write-Error "Failed to run SFC: $LASTEXITCODE"
+                }
               }
               catch {
                   Write-Error "Failed to run sfc /scannow."
