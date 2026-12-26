@@ -11,14 +11,14 @@ function Restart-AsAdmin {
 }
 
 if ($IsMacOS) {
-    Write-Host "Sorry, you are using MacOS, that isn't supported by Delete-Temporary-Files." -ForegroundColor Red
+    Write-Host "Sorry, you are using MacOS, which isn't supported by Delete-Temporary-Files." -ForegroundColor Red
     Write-Host "The script will automatically close itself after 20 seconds, or press Ctrl+C (^C) to close this window."
     Start-Sleep -Seconds 20
     clear
     exit
 }
 if ($IsLinux) {
-    Write-Host "Sorry, you are using Linux, that isn't supported by Delete-Temporary-Files." -ForegroundColor Red
+    Write-Host "Sorry, you are using Linux, which isn't supported by Delete-Temporary-Files." -ForegroundColor Red
     Write-Host "The script will automatically close itself after 20 seconds, or press Ctrl+C (^C) to close this window."
     Start-Sleep -Seconds 20
     clear
@@ -32,7 +32,7 @@ Write-Host ""
 
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $isAdmin) {
-    Write-Host "[WARNING]: You ran this script, without elevated priviliges. Some features may not work." -ForegroundColor Red
+    Write-Host "[WARNING]: You ran this script without elevated privileges. Some features may not work." -ForegroundColor Red
     Write-Host "Would you like to restart the script as administrator? [Y/n]" -ForegroundColor White
     $continueAnyway = Read-Host ":"
     if ($continueAnyway -match "n") {
@@ -94,7 +94,7 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
 
         Write-Host "Removing the user's temporary files..." -ForegroundColor Cyan
         try {
-        	# rm "C:\Users\Default\AppData\Local\Temp\*" -Recurse -Force -ErrorAction SilentlyContinue # Uncomment this line, to remove all files in C:\Temp. #
+        	rm "C:\Users\Default\AppData\Local\Temp\*" -Recurse -Force -ErrorAction SilentlyContinue
         	rm "$env:USERPROFILE\AppData\Local\Temp\*" -Recurse -Force -ErrorAction SilentlyContinue
       		rm "C:\Users\DefaultAppPool\AppData\Local\Temp\*" -Recurse -Force -ErrorAction SilentlyContinue
         Write-Host "Successfully removed the user's temporary files." -ForegroundColor Green
@@ -107,7 +107,7 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
         try {
         	rm "C:\Windows\Temp\*" -Recurse -Force -ErrorAction SilentlyContinue
         	rm "C:\Windows\SystemTemp\*" -Recurse -Force -ErrorAction SilentlyContinue
-		      rm "C:\Temp\*" -Recurse -Force -ErrorAction SilentlyContinue
+		      #rm "C:\Temp\*" -Recurse -Force -ErrorAction SilentlyContinue # Uncomment this line to remove all files from C:\Temp. #
         Write-Host "Successfully removed the operating system's temporary files." -ForegroundColor Green
       }
       catch {
@@ -170,13 +170,13 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
         Write-Host "Removing ActiveX temporary files, and Java Applet temporary files..." -ForegroundColor Cyan
         try {
         	rm "C:\Windows\Downloaded Program Files\*" -Recurse -Force -ErrorAction SilentlyContinue
-        Write-Host "Successfully removed ActiveX temporary files, and Java Applet temporary files." -ForegroundColor Green 
+        Write-Host "Successfully removed ActiveX temporary files and Java Applet temporary files." -ForegroundColor Green 
         }
         catch {
-            Write-Error "Failed to remove the Java Applet temporary files, or/and the ActiveX temporary files: $($_.Exception.Message)"
-          }*.log + -Recurse (pl. 325. és 388. sor):
+            Write-Error "Failed to remove the ActiveX temporary files and/or Java Applet temporary files: $($_.Exception.Message)"
+          }
 
-        Write-Host "Would you like to delete Windows Update temporary files (Not recommended if an update is downloading or installing.) [y/N]" -ForegroundColor White
+        Write-Host "Would you like to delete Windows Update temporary files? (Not recommended if an update is downloading or installing.) [y/N]" -ForegroundColor White
         $question1 = Read-Host ":"
             if ($question1 -match "y") {
                 Write-Host "Removing Windows Update temporary files..." -ForegroundColor Cyan
@@ -191,7 +191,7 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
                       Write-Host "[WARNING]: A download or update installation is in progress, or a restart is pending." -ForegroundColor Yellow
                       Write-Host ""
                       Write-Host "For security reasons, Windows Update temporary files can't be removed with this script." -ForegroundColor Yellow
-                      Write-Host "After the Update is downloaded, and installed, and you rebooted, try again!" -ForegroundColor Yellow
+                      Write-Host "After the update has been downloaded and installed, and you've rebooted, try again!" -ForegroundColor Yellow
                     }
                     else {
                       rm "C:\Windows\SoftwareDistribution\Download\*" -Recurse -Force -ErrorAction SilentlyContinue
@@ -206,7 +206,7 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
                 Write-Host "You cancelled removing the Windows Update Temporary Files." -ForegroundColor Yellow
             }
 
-        Write-Host "Would you like to delete the files in Offline Web Pages Folder? [y/N]" -ForegroundColor White
+        Write-Host "Would you like to delete the files in the Offline Web Pages folder? [y/N]" -ForegroundColor White
         $question2 = Read-Host ":"
             if ($question2 -match "y") {
                 Write-Host "Removing all files from the Offline Web Pages folder..." -ForegroundColor Cyan
@@ -228,7 +228,7 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
                 try {
 		Write-Host "Removing Performance Logs..." -ForegroundColor Cyan
                 	rm "C:\PerfLogs\*" -Recurse -Force -ErrorAction SilentlyContinue
-		Write-Host "Successfully removed Performance Logs" -ForegroundColor Green
+		Write-Host "Successfully removed Performance Logs." -ForegroundColor Green
 		
 		Write-Host "Removing IIS logs..." -ForegroundColor Cyan
 			rm C:\inetpub\logs\* -Recurse -Force -ErrorAction SilentlyContinue
@@ -291,7 +291,7 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
       }
     }
 
-    if ((Test-Path -LiteralPath "C:\ProgramData\Hewlett-Packard\" -PathType Container) -or (Test-Path -LiteralPath "C:\ProgramData\Bromium\" -PathType Container) -or (Test-Path -LiteralPath "C:\ProgramData\HP\" -PathType Container) -or (Test-Path -LiteralPath "C:\Program Files (x86)\HP\" -PathType Container) {
+    if ((Test-Path -LiteralPath "C:\ProgramData\Hewlett-Packard\" -PathType Container) -or (Test-Path -LiteralPath "C:\ProgramData\Bromium\" -PathType Container) -or (Test-Path -LiteralPath "C:\ProgramData\HP\" -PathType Container) -or (Test-Path -LiteralPath "C:\Program Files (x86)\HP\" -PathType Container)) {
 		Write-Host "Removing HP LOG files..." -ForegroundColor Cyan
     try {
 			rm "C:\ProgramData\Bromium\*" -Recurse -Force -ErrorAction SilentlyContinue
@@ -308,7 +308,7 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
 			}
 		
 			rm "C:\ProgramData\HP\ExternalApps\Diagnostics\Logs\*" -Recurse -Force -ErrorAction SilentlyContinue
-			rm "C:\ProgramData\HP\ExternalApps\TelemetryDataCollector\*" -Recurse -Force -ErrorAction SilentlyContinue # This will remove some telementry too data about the user.
+			rm "C:\ProgramData\HP\ExternalApps\TelemetryDataCollector\*" -Recurse -Force -ErrorAction SilentlyContinue # This will also remove some telemetry data about the user.
 			rm "C:\ProgramData\HP\smartatr.log" -Force -ErrorAction SilentlyContinue
 			rm "C:\Program Files (x86)\HP\HP ICS\log\*" -Recurse -Force -ErrorAction SilentlyContinue
 		Write-Host "Successfully removed HP LOG files." -ForegroundColor Green }
@@ -402,7 +402,7 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
         }
     
     $noLOGrm = [System.Collections.Generic.List[string]]@('Windows Security (Antivirus)', 'Windows Defender Firewall', 'Windows Defender Firewall with Advanced Security')
-    Write-Host "[WARNING]: The following apps' LOG files can't be removed with this scirpt for security reasons:" -ForegroundColor Yellow
+    Write-Host "[WARNING]: The following apps' LOG files can't be removed with this script for security reasons:" -ForegroundColor Yellow
     echo $noLOGrm
     Write-Host ""
     Write-Host "Other third-party apps will be added later." -ForegroundColor Gray
@@ -452,7 +452,7 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
               Write-Host "Would you like to repair powercfg.exe, and all other corrupted system files? [Y/n]" -ForegroundColor White
               $question5_1 = Read-Host ":"
               if ($question5_1 -match "n") {
-                Write-Host "You cancelled repairing powercfg.exe, and all other corrupted system files. Please do it mannually!" -ForegroundColor Yellow
+                Write-Host "You cancelled repairing powercfg.exe, and all other corrupted system files. Please do it manually!" -ForegroundColor Yellow
               }
               else {
                 Write-Host "Repairing corrupted system files..." -ForegroundColor Cyan
@@ -462,7 +462,7 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
                   }
                   catch {
                       Write-Error "Failed to run sfc /scannow: $($_.Exception.Message)"
-                      Write-Host "It's recommended to reinstall Windows, because some of your system files from 'C:\Windows\System32\' is missing." -ForegroundColor Red
+                      Write-Host "It's recommended to reinstall Windows, because some of your system files from 'C:\Windows\System32\' are missing." -ForegroundColor Red
                     }
                 }
                 else {
@@ -472,18 +472,18 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
             }
         
         if ((Test-Path -LiteralPath "C:\Windows\System32\dism.exe" -PathType Leaf) -and (Test-Path -LiteralPath "C:\Windows\System32\Dism\" -PathType Container)) {
-        Write-Host "Would you like to remove, all, old, not used Windows Update components, from WinSxS? (USE AT YOUR OWN RISK! If you use this, you can't go back to any previous updates!) [y/N]" -ForegroundColor White
+        Write-Host "Would you like to remove all old, unused Windows Update components from WinSxS? (USE AT YOUR OWN RISK! If you use this, you can't go back to any previous updates!) [y/N]" -ForegroundColor White
         $question6 = Read-Host ":"
             if ($question6 -match "y") {
 	        	  Write-Host "Starting Cleanup..." -ForegroundColor Cyan
               try {
                 dism /Online /Cleanup-Image /StartComponentCleanup /ResetBase
-              if ($LASTEXITCODE -in '0, 3010') {
-                Write-Host "Successfully removed all, old, not used Windows Update components, from WinSxS." -ForegroundColor Green
+              if ($LASTEXITCODE -in 0, 3010) {
+                Write-Host "Successfully removed all old, unused Windows Update components from WinSxS." -ForegroundColor Green
               }
               else {
                 Write-Error "Failed to use DISM. Last exit code:"
-                Write-Host ""
+                #Write-Host ""#
                 Write-Host "$LASTEXITCODE"
               }
               }
@@ -492,7 +492,7 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
                 }
             }
             else {
-                Write-Host "You cancelled removing all, old, not used Windows components, from WinSxS." -ForegroundColor Yellow
+                Write-Host "You cancelled removing all old, unused Windows components from WinSxS." -ForegroundColor Yellow
             }
         }
         else {
@@ -500,7 +500,7 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
           Write-Host "Would you like to repair dism.exe (and the Dism folder in System32 if corrupted too), and all other corrupted system files? [Y/n]" -ForegroundColor White
           $question6_1 = Read-Host ":"
           if ($question6_1 -match "n") {
-            Write-Host "You cancelled repairing your corrupted system files. Please do it mannually!" -ForegroundColor Yellow
+            Write-Host "You cancelled repairing your corrupted system files. Please do it manually!" -ForegroundColor Yellow
           }
           else {
               Write-Host "Repairing all corrupted system files..." -ForegroundColor Cyan
@@ -527,7 +527,7 @@ $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIden
 
         if (Test-Path -LiteralPath "C:\ProgramData\NVIDIA Corporation\" -PathType Container) {
         Write-Host "Would you like to remove NVIDIA cache files, and NVIDIA temporary files? [y/N]" -ForegroundColor White
-        Write-Host "(Some games may load a little bit slower.) (It will only delete files, that older than 15 days.)" -ForegroundColor Yellow
+        Write-Host "(Some games may load a little bit slower.) (It will only delete files that are older than 15 days.)" -ForegroundColor Yellow
         $question7 = Read-Host ":"
             if ($question7 -match "y") {
                 try {
